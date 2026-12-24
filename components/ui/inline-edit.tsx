@@ -16,20 +16,25 @@ interface InlineEditProps {
   placeholder?: string;
 }
 
-export function InlineEdit({ value, settingKey, multiline = false, className, placeholder }: InlineEditProps) {
+export function InlineEdit({
+  value,
+  settingKey,
+  multiline = false,
+  className,
+  placeholder,
+}: InlineEditProps) {
   const { isManager } = useRole();
   const { setDraft, draftSettings } = useSettingsStore();
-  
-  const currentValue = draftSettings?.[settingKey as keyof typeof draftSettings] !== undefined 
-    ? draftSettings[settingKey as keyof typeof draftSettings] 
-    : value;
+
+  const draftVal = draftSettings?.[settingKey as keyof typeof draftSettings];
+  const currentValue = typeof draftVal === "string" ? draftVal : value;
 
   const [isEditing, setIsEditing] = useState(false);
-  const [localValue, setLocalValue] = useState(currentValue as string);
+  const [localValue, setLocalValue] = useState(currentValue);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    setLocalValue(currentValue as string);
+    setLocalValue(currentValue);
   }, [currentValue]);
 
   useEffect(() => {
@@ -40,8 +45,9 @@ export function InlineEdit({ value, settingKey, multiline = false, className, pl
 
   const handleBlur = () => {
     setIsEditing(false);
-    if (localValue !== value) {
-      setDraft({ [settingKey]: localValue });
+    const trimmed = localValue;
+    if (trimmed !== currentValue) {
+      setDraft({ [settingKey]: trimmed });
     }
   };
 
@@ -50,13 +56,13 @@ export function InlineEdit({ value, settingKey, multiline = false, className, pl
       handleBlur();
     }
     if (e.key === "Escape") {
-      setLocalValue(currentValue as string);
+      setLocalValue(currentValue);
       setIsEditing(false);
     }
   };
 
   if (!isManager) {
-    return <span className={className}>{currentValue as React.ReactNode}</span>;
+    return <span className={className}>{currentValue}</span>;
   }
 
   if (isEditing) {
@@ -84,12 +90,16 @@ export function InlineEdit({ value, settingKey, multiline = false, className, pl
   }
 
   return (
-    <div 
-      className={cn("group relative inline-flex items-center cursor-text hover:bg-accent/10 rounded px-1 -ml-1 transition-colors", className)}
+    <button
+      type="button"
+      className={cn(
+        "group relative inline-flex items-center text-left cursor-text hover:bg-accent/10 rounded px-1 -ml-1 transition-colors",
+        className
+      )}
       onClick={() => setIsEditing(true)}
     >
-      <span>{currentValue as React.ReactNode || <span className="text-muted-foreground italic">Empty</span>}</span>
-      <Pencil className="w-3 h-3 ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-primary" />
-    </div>
+      <span>{currentValue || <span className="text-muted-foreground italic">Empty</span>}</span>
+      <Pencil className="w-3 h-3 ml-2 opacity-0 group-hover:opacity-100 transition-opacity text-primary shrink-0" />
+    </button>
   );
 }

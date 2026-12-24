@@ -1,127 +1,89 @@
 <div align="center">
   <img src="./public/hero-banner.png" alt="VerveTech Hero Banner" width="100%" style="border-radius: 16px; margin-bottom: 20px;">
 
-  # VerveTech 📱⚡
-  ### Apple-Inspired Luxury Tech Accessories & Customization Studio
+  # VerveTech
+  ### Precision-Engineered Luxury Tech Accessories Studio
 
-  [![Vercel Deployment](https://img.shields.io/badge/Vercel-Live_Demo-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://tech-use.vercel.app)
   [![Framework: Next.js 14](https://img.shields.io/badge/Next.js-14_App_Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
   [![Styling: Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-  [![Backend: Firebase](https://img.shields.io/badge/Backend-Firebase_v10-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
+  [![Backend: Firebase](https://img.shields.io/badge/Backend-Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 </div>
 
 ---
 
-## 📖 Overview
+## Overview
 
-**VerveTech** is an ultra-polished, Apple-inspired e-commerce platform dedicated to precision-engineered tech accessories, titanium phone cases, MagSafe chargers, 9H privacy screen protection, and custom 3D device skins.
+**VerveTech** is a precision-crafted, Apple-inspired e-commerce storefront dedicated to Grade-5 titanium phone cases, 15W Qi2 MagSafe charging docks, 28° optical privacy glass, 3M carbon-fiber device skins, and aramid-braided 100W USB-C cables.
 
-Built with Next.js 14 (App Router), TypeScript, TailwindCSS, Framer Motion, and Firebase v10+, VerveTech seamlessly blends rich aesthetics, fluid spring micro-animations, real-time inventory management, cart state persistence, and WhatsApp order routing.
-
----
-
-## 🌟 Key Features
-
-- 🍎 **Apple-Inspired Glassmorphic Aesthetic**: Translucent frosted panels, warm HSL color tokens, Framer Motion entrance physics, and soft rounded shadow elevations (`rounded-3xl`).
-- ⚡ **Precision Tech Product Catalog**: 5 flagship tech accessories featuring titanium cases, MagSafe wireless chargers, and custom 3M skins.
-- 🛒 **Persistent Shopping Cart**: Interactive slide-over cart drawer powered by Zustand state management with real-time total calculation and WhatsApp checkout.
-- 📱 **WhatsApp Instant Order Dispatch**: Serverless Next.js API route (`/api/send-order`) sending formatted order confirmations directly to business WhatsApp endpoints.
-- 🔒 **Role-Based Firebase Auth & Content Management**: Dynamic role hooks (`useRole`) enabling live product editing, stock updates, and inline content management for store managers.
-- 🛡️ **Build-Time Prerender Safety**: Resilient Firebase fallback initialization ensuring error-free static generation (SSG) across all routes.
+Built with Next.js 14 (App Router), TypeScript (strict build verification), Tailwind CSS, Radix UI, Framer Motion, Zustand, and Firebase.
 
 ---
 
-## 📐 Architecture & Folder Structure
+## Key Features
+
+- **Glassmorphic Light & Dark Studio UI**: Dual-theme Apple-inspired design tokens with `Geist` / `Geist Mono` typography, smooth spring animations honoring `prefers-reduced-motion`, and responsive mobile drawer navigation.
+- **Interactive Catalog & Product Detail Pages**: Real-time search, quick category pills, price sorting, automatic pagination reset, and dedicated `/shop/[id]` specification pages.
+- **Reactive Persistent Shopping Cart & Order Tracking**: Zustand cart state with live quantity/total calculation, verified checkout via `/api/send-order`, WhatsApp confirmation links, and `/orders` order tracking (works seamlessly in both live Firebase mode and local Demo Store mode).
+- **Hardened Security Architecture**:
+  - Locked-down `firestore.rules` and `storage.rules` preventing role privilege escalation, unmoderated review approval injection, order tampering, and unrestricted file uploads.
+  - Zod-validated `/api/send-order` and `/api/sync-sheet` routes with same-origin checks, sliding-window rate limiting, server-side catalog price verification, and spreadsheet formula-injection sanitization.
+  - Production CSP, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy`, and `Permissions-Policy` headers in `next.config.mjs` and `vercel.json`.
+
+---
+
+## Architecture & Folder Structure
 
 ```text
 VerveTech/
 ├── app/
-│   ├── about/             # About Us page & FAQ accordion
+│   ├── about/             # Studio story, metrics, and interactive FAQ
 │   ├── api/
-│   │   ├── send-order/    # WhatsApp Order Integration API
-│   │   └── sync-sheet/    # Google Sheets Feedback Sync API
-│   ├── auth/              # Firebase Auth Login & Signup page
-│   ├── cart/              # Cart & Order Confirmation Checkout
-│   ├── shop/              # Tech Accessories Catalog & Dynamic Filtering
-│   ├── globals.css        # Tailwind directives & Apple glassmorphism tokens
-│   ├── layout.tsx         # Root Layout with Font Providers & Toast
-│   └── page.tsx           # Home Landing Page
-├── components/
-│   ├── home/              # HeroSection, FeaturedProducts, ReviewsSection
-│   ├── layout/            # Navbar, Footer
-│   ├── manager/           # ManagerBadge, ManagerSaveBar
-│   ├── shop/              # ProductCard, ProductForm, ShopFilters
-│   └── ui/                # Radix UI Primitives (Accordion, Dialog, Button)
-├── contexts/              # AuthContext, CartContext, SettingsContext
+│   │   ├── send-order/    # Validated WhatsApp order dispatch & price check API
+│   │   └── sync-sheet/    # Validated & formula-safe Google Sheets feedback API
+│   ├── auth/              # Firebase Auth sign-in/sign-up with Demo Mode awareness
+│   ├── cart/              # Reactive Cart & Checkout flow
+│   ├── orders/            # Customer & Manager order tracking dashboard
+│   ├── shop/
+│   │   ├── [id]/          # Dedicated Product Detail & Engineering Specs page
+│   │   └── page.tsx       # Catalog with search, category pills, sort & pagination
+│   ├── globals.css        # Light/dark tokens & adaptive glassmorphism styles
+│   ├── layout.tsx         # Root layout with local Geist fonts & providers
+│   └── page.tsx           # Home (Hero, Studio Capabilities, Featured, Reviews)
+├── components/            # Modular Home, Shop, Cart, About, Manager, Layout & UI primitives
+├── contexts/              # AuthContext, CartContext, SettingsContext, ThemeContext
 ├── hooks/                 # useRole, useSettings, useSettingsStore, use-toast
-├── lib/
-│   ├── firebase.ts        # Firebase app & SDK initialization
-│   ├── firestore.ts       # Firestore document helper queries
-│   ├── mockProducts.ts    # Curated mock products database
-│   ├── storage.ts         # Secure image upload helper
-│   └── types.ts           # TypeScript domain interfaces
-├── public/                # Favicons, hero banners, product photography assets
-├── AUDIT_REPORT.md        # Technical code audit report
-├── AGENT_LOG.md           # Continuous execution log
-├── package.json           # Next.js dependencies & scripts
-├── vercel.json            # Vercel Next.js deployment configuration
-└── README.md              # Project documentation
+├── lib/                   # firebase.ts, firestore.ts, localDemoStore.ts, mockProducts.ts, security.ts, storage.ts, types.ts
+├── public/                # Vector favicon/touch icons, banners & studio product photography
+├── firestore.rules        # Hardened Firestore RBAC & schema validation rules
+├── storage.rules          # Manager-only raster image upload rules
+└── vercel.json            # Production security headers & Vercel config
 ```
 
 ---
 
-## 🚀 Quick Start & Local Setup
+## Quick Start & Local Setup
 
-### 1. Clone Repository
 ```bash
 git clone https://github.com/AvishkarRanjane/VerveTech.git
 cd VerveTech
-```
-
-### 2. Install Dependencies
-```bash
 npm install --legacy-peer-deps
-```
-
-### 3. Configure Environment Variables (.env.local)
-```bash
-NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_api_key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
-```
-
-### 4. Launch Development Server
-```bash
 npm run dev
-# Open http://localhost:3000 in your browser
 ```
 
-### 5. Build Production Bundle
+Open `http://localhost:3000`. Without `.env.local`, the storefront automatically runs in **Demo Storefront Mode** using curated products and local browser order/review persistence. To connect Firebase, WhatsApp Cloud API, and Google Sheets, copy `.env.local.example` to `.env.local` and follow [SETUP.md](./SETUP.md).
+
+### Verification Commands
+
 ```bash
+npx tsc --noEmit
+npm run lint
 npm run build
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## License
 
-- **Framework**: Next.js 14 (App Router, Server Actions, API Routes)
-- **Language**: TypeScript 5
-- **Styling**: Tailwind CSS, Radix UI Primitives, Lucide Icons
-- **Animations**: Framer Motion
-- **State Management**: Zustand
-- **Backend & Database**: Firebase v10 (Authentication, Firestore, Storage)
-- **Hosting**: Vercel Production Edge Network
-
----
-
-## 📜 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
-Developed with ❤️ by **Avishkar Ranjane**.
+Distributed under the MIT License. See [LICENSE](./LICENSE).

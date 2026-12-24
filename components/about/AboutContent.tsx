@@ -8,20 +8,22 @@ export default function AboutContent() {
   const { settings } = useSettings();
 
   return (
-    <div className="space-y-12">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="prose prose-lg dark:prose-invert max-w-none font-sans text-lg leading-relaxed text-muted-foreground"
-      >
-        <InlineEdit 
-          settingKey="aboutText" 
-          value={settings?.aboutText || ""} 
-          multiline 
-          className="w-full min-h-[300px]"
-        />
-      </motion.div>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.45 }}
+      className="space-y-4 font-sans text-base sm:text-lg leading-relaxed text-muted-foreground"
+    >
+      <h2 className="text-2xl font-bold tracking-tight text-foreground">
+        Crafted Without Compromise
+      </h2>
+      <InlineEdit
+        settingKey="aboutText"
+        value={settings?.aboutText || ""}
+        multiline
+        className="w-full"
+      />
+    </motion.div>
   );
 }

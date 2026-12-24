@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { db, isFirebaseConfigured } from "@/lib/firebase";
 import { SiteSettings } from "@/lib/types";
 
 interface SettingsContextType {
@@ -13,43 +13,75 @@ interface SettingsContextType {
 const defaultSettings: SiteSettings = {
   websiteName: "VerveTech",
   logoUrl: "",
-  heroHeading: "Apple-Inspired Luxury Tech Accessories Studio",
-  heroSubheading: "Precision-engineered titanium cases, MagSafe wireless chargers, and custom 3D device skins built for modern tech enthusiasts.",
-  aboutText: "At VerveTech, we design precision-engineered accessories that elevate your daily mobile technology. Built with titanium alloys, aviation-grade aluminum, and optical-grade tempered glass.",
+  heroHeading: "Precision-Engineered Tech Accessories Studio",
+  heroSubheading:
+    "Aerospace Grade-5 titanium cases, 15W Qi2 MagSafe power docks, and precision-cut 3D device armor built for flagship hardware.",
+  aboutText:
+    "At VerveTech, we engineer minimalist hardware accessories crafted from Grade-5 titanium, CNC-machined aluminum, and 9H sapphire-grade tempered glass. Every surface, magnet array, and chamfer is built to honor your daily devices without bulk.",
   faqs: [
-    { question: "Are VerveTech cases fully MagSafe compatible?", answer: "Yes, every VerveTech case features N52 neodymium magnetic arrays for 15W high-speed MagSafe charging." },
-    { question: "How does the custom skin application work?", answer: "Our 3M vinyl skins utilize air-release micro-channels for 100% bubble-free home installation." },
-    { question: "What is your warranty policy?", answer: "We back all titanium cases and MagSafe chargers with a 2-year manufacturer replacement warranty." }
+    {
+      question: "Are VerveTech cases fully MagSafe and Qi2 compatible?",
+      answer:
+        "Yes. Every Titanium Shield case embeds a precision N52 neodymium magnetic ring rated for 15W fast wireless charging and rock-solid desk mount alignment.",
+    },
+    {
+      question: "How does the 3D carbon skin installation stay bubble-free?",
+      answer:
+        "Our laser-cut 3M architectural vinyl wraps feature air-release micro-channels so trapped air escapes effortlessly on contact, leaving zero adhesive residue upon removal.",
+    },
+    {
+      question: "What warranty covers VerveTech accessories?",
+      answer:
+        "All titanium cases, braided cables, and MagSafe docks include a 2-year hardware replacement warranty, with instant WhatsApp order support.",
+    },
   ],
   footerLinks: [],
-  socialLinks: { instagram: "https://instagram.com", whatsapp: "https://wa.me/919372889465" },
-  contactInfo: { email: "support@vervetech.com", phone: "+91 9372889465", address: "VerveTech Engineering Labs, Tech Park, Pune, India" },
+  socialLinks: {
+    instagram: "https://instagram.com",
+    whatsapp: "https://wa.me/919372889465",
+  },
+  contactInfo: {
+    email: "support@vervetech.com",
+    phone: "+91 9372889465",
+    address: "VerveTech Engineering Labs, Tech Park, Pune, India",
+  },
+  aboutImageUrl: "/og-image.png",
 };
 
 const SettingsContext = createContext<SettingsContextType>({
   settings: defaultSettings,
-  loading: true,
+  loading: !isFirebaseConfigured ? false : true,
 });
 
 export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<SiteSettings | null>(defaultSettings);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
 
   useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setSettings(defaultSettings);
+      setLoading(false);
+      return;
+    }
+
     try {
       const docRef = doc(db, "siteSettings", "config");
-      const unsubscribe = onSnapshot(docRef, (docSnap) => {
-        if (docSnap.exists()) {
-          setSettings({ ...defaultSettings, ...docSnap.data() } as SiteSettings);
-        } else {
+      const unsubscribe = onSnapshot(
+        docRef,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            setSettings({ ...defaultSettings, ...docSnap.data() } as SiteSettings);
+          } else {
+            setSettings(defaultSettings);
+          }
+          setLoading(false);
+        },
+        (error) => {
+          console.warn("Using default site settings:", error);
           setSettings(defaultSettings);
+          setLoading(false);
         }
-        setLoading(false);
-      }, (error) => {
-        console.warn("Using default site settings:", error);
-        setSettings(defaultSettings);
-        setLoading(false);
-      });
+      );
 
       return () => unsubscribe();
     } catch (err) {

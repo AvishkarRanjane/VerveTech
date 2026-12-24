@@ -20,6 +20,9 @@ export interface Product {
   discountTag?: string | null;
   stock: number;
   isActive: boolean;
+  specs?: string[];
+  compatibility?: string;
+  warranty?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -51,7 +54,7 @@ export interface Review {
   id: string;
   name: string;
   email: string;
-  rating: number; // 1-5
+  rating: number;
   message: string;
   isApproved: boolean;
   isFeatured: boolean;

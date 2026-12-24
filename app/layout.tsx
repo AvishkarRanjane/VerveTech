@@ -25,7 +25,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://vervetech.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://tech-use.vercel.app"),
   title: "VerveTech | Precision-Engineered Tech Accessories Studio",
   description:
     "Grade-5 titanium cases, 15W Qi2 MagSafe wireless chargers, 9H privacy glass, and precision-cut 3D device skins.",
